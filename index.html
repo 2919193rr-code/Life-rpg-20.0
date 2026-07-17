@@ -1,0 +1,75 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff7f1"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="css/app.css"><title>Моя жизнь — RPG</title></head><body>
+<div class="app"><header class="header"><div class="brand"><img src="logo.png"><div class="brand-copy"><h1 id="appTitle">Моя жизнь — RPG</h1><p id="appSubtitle">Личная система прокачки</p></div><button id="rankButton" class="score rank-button" aria-label="Открыть уровень"><span id="overallScore">0%</span><small>ОХУЕННОСТЬ</small><em id="scoreRange">0,00 из 100,00</em><strong id="rankMiniTitle">Странник</strong></button></div><div class="sync-row"><span id="networkStatus" class="badge">Проверка сети…</span><span id="syncStatus" class="badge">Сохранено на устройстве</span><button id="settingsBtn" class="icon-settings" aria-label="Настройки" title="Настройки">⚙️</button></div></header>
+<nav class="tabs"><button class="tab active" data-tab="progress">Прогресс</button><button class="tab" data-tab="progressSettings">Настройка прогресса</button><button class="tab" data-tab="expenses">Траты</button><button class="tab" data-tab="sport">Спорт</button><button class="tab" data-tab="reports">Отчёты</button></nav>
+<section id="progress" class="panel active"><div class="progress-toolbar"><button id="addSection" class="btn orange">+ Раздел</button><button id="resetProgress" class="btn red">Сбросить прогресс</button></div><div id="projectsRoot"></div></section>
+<section id="progressSettings" class="panel"><div class="card"><div class="top"><div><h2>Настройка прогресса</h2><p class="muted">Выбери дни, когда проект или подпроект должен появляться для выполнения. Здесь же настраивается программа спорта.</p></div><button id="resetProgressSettings" class="btn red">Сбросить расписание</button></div><div id="progressSettingsRoot"></div></div><div class="card"><h2>Программа спорта по дням</h2><div id="settingsWeekTabs" class="week"></div><div id="settingsSportEditor"></div></div></section>
+<section id="sport" class="panel"><div class="progress-toolbar"><button id="resetSport" class="btn red">Сбросить выполнение спорта</button></div><div class="card"><h2>Конструктор тренировок</h2><p class="muted">Программа автоматически появляется внутри проекта «Спорт» в нужный день.</p><div id="weekTabs" class="week"></div><div id="sportEditor"></div></div></section>
+<section id="expenses" class="panel"><div class="progress-toolbar"><button id="resetExpenses" class="btn red">Сбросить все траты</button></div><div class="card"><div class="top"><h2>Новая трата</h2><button id="manageCategories" class="btn soft">Категории</button></div><div class="expense-grid"><input id="expenseName" placeholder="Что купил"><input id="expenseAmount" type="number" placeholder="Сумма"><select id="expenseCategory"></select></div><button id="addExpense" class="btn">Записать</button></div><div class="card"><div class="filters"><select id="expensePeriod"><option value="7">Неделя</option><option value="30" selected>Месяц</option><option value="365">Год</option></select></div><canvas id="expenseChart"></canvas><div id="expenseLegend" class="legend"></div></div><div class="card"><h2>История трат</h2><div id="expenseList"></div></div></section>
+<section id="reports" class="panel"><div class="progress-toolbar"><button id="resetReports" class="btn red">Сбросить отчёты</button></div><div class="card"><h2>Графики прогресса</h2><div class="filters"><select id="reportProject"></select><select id="reportPeriod"><option value="7">Неделя</option><option value="30">Месяц</option><option value="90">3 месяца</option><option value="365">Год</option></select><select id="reportMetric"><option value="net">Итог</option><option value="earned">Заработано</option><option value="lost">Списано</option><option value="score">Общий балл</option></select></div><canvas id="reportChart"></canvas></div><div class="card"><h2>Последние действия</h2><div id="historyList"></div></div><div class="toolbar"><button id="exportBtn" class="btn soft">Экспорт данных</button><label class="btn soft file-label">Импорт данных<input id="importInput" type="file" accept="application/json"></label></div></section></div>
+<dialog id="projectDialog"><form method="dialog">
+<h2>Проект</h2><input type="hidden" id="projectId"><input type="hidden" id="projectGroup">
+<label>Название<input id="projectName"></label>
+<div class="row">
+<label>Тип<select id="projectType"><option value="money">Деньги</option><option value="steps">Действия</option><option value="percent">Проценты</option><option value="check">Ежедневная отметка</option></select></label>
+<label>Цвет<input id="projectColor" type="color"></label>
+</div>
+<div class="row">
+<label>Важность, 1–10<input id="projectImportance" type="range" min="1" max="10" step="1"><output id="projectImportanceValue">5</output></label>
+<label>Поведение прогресса<select id="projectBehavior"><option value="daily">Ежедневное выполнение — баллы копятся</option><option value="cumulative">Накопительный прогресс</option></select></label><label>Режим проекта<select id="projectScope"><option value="core">Входит в 100%</option><option value="bonus">Добавить сверх 100%</option></select></label>
+</div>
+<p id="projectScopeHint" class="muted">Основные проекты автоматически делят между собой ровно 100%.</p>
+<label class="checkline"><input id="projectFinancial" type="checkbox"> Финансовый проект</label>
+<div id="projectBudgetWrap"><label>Финансовая цель, ₽<input id="projectBudget" type="number" step=".01"></label></div>
+<div class="row"><label>Текущее значение<input id="projectCurrent" type="number" step=".01"></label><label>Цель<input id="projectTarget" type="number" step=".01"></label></div>
+<div class="row"><label>Ежедневное уменьшение, %/день<input id="projectNatural" type="number" step=".001"></label><label>Допустимый простой, дней<input id="projectGrace" type="number"></label></div>
+<label>Снижение после простоя, %/день<input id="projectIdle" type="number" step=".001"></label>
+<label class="checkline"><input id="projectWeekdays" type="checkbox"> Уменьшение считать только по рабочим дням</label><label>Дни выполнения</label><div id="projectSchedule" class="schedule-days"></div>
+<menu><button value="cancel" class="btn soft">Отмена</button><button id="saveProject" value="default" class="btn orange">Сохранить</button></menu>
+</form></dialog>
+<dialog id="nodeDialog"><form method="dialog">
+<h2>Элемент проекта</h2><input type="hidden" id="nodeId"><input type="hidden" id="nodeProjectId"><input type="hidden" id="nodeParentId">
+<label>Название<input id="nodeName"></label>
+<div class="row"><label>Тип<select id="nodeType"><option value="check">Галочка</option><option value="count">Счётчик</option><option value="money">Деньги</option><option value="percent">Проценты</option></select></label><label>Цвет<input id="nodeColor" type="color"></label></div>
+<div class="row"><label>Важность, 1–10<input id="nodeImportance" type="range" min="1" max="10" step="1"><output id="nodeImportanceValue">5</output></label><label>Поведение<select id="nodeDaily"><option value="daily">Ежедневный сброс</option><option value="cumulative">Накопительный</option></select></label></div>
+<label class="checkline"><input id="nodeFinancial" type="checkbox"> Финансовый элемент</label>
+<div id="nodeBudgetWrap"><label>Финансовая цель, ₽<input id="nodeBudget" type="number" step=".01"></label></div>
+<label>Цель<input id="nodeTarget" type="number" step=".01"></label><label>Дни выполнения</label><div id="nodeSchedule" class="schedule-days"></div>
+<menu><button value="cancel" class="btn soft">Отмена</button><button id="saveNode" value="default" class="btn orange">Добавить</button></menu>
+</form></dialog>
+<dialog id="categoryDialog"><form method="dialog"><h2>Категории трат</h2><div id="categoryList"></div><div class="row"><input id="newCategoryName" placeholder="Новая категория"><input id="newCategoryColor" type="color" value="#ff5a0a"></div><button id="addCategory" class="btn orange">Добавить</button><menu><button value="cancel" class="btn soft">Закрыть</button></menu></form></dialog>
+<dialog id="sectionDialog"><form method="dialog">
+<h2 id="sectionDialogTitle">Раздел</h2><input type="hidden" id="sectionId">
+<label>Название раздела<input id="sectionName"></label>
+<label>Сортировка проектов<select id="sectionSort"><option value="importance">Автоматически по важности</option><option value="manual">Вручную</option></select></label>
+<menu><button value="cancel" class="btn soft">Отмена</button><button id="saveSection" value="default" class="btn orange">Сохранить</button></menu>
+</form></dialog>
+<dialog id="settingsDialog"><form method="dialog">
+<h2>Настройки</h2>
+<h3>Оформление</h3>
+<label>Название приложения<input id="appearanceTitle"></label>
+<label>Подзаголовок<input id="appearanceSubtitle"></label>
+<hr>
+<h3>Синхронизация</h3>
+<p class="muted">Синхронизация работает автоматически.</p>
+<label>Supabase URL<input id="syncUrl"></label>
+<label>Публичный ключ<textarea id="syncKey"></textarea></label>
+<label>ID пользователя<input id="syncUser"></label>
+<div class="sync-tools">
+<button type="button" id="pullServerBtn" class="btn blue">Загрузить с сервера</button>
+<button type="button" id="pushServerBtn" class="btn orange">Отправить на сервер</button>
+</div>
+<p class="muted">Ручные команды нужны только для восстановления данных.</p>
+<menu><button value="cancel" class="btn soft">Отмена</button><button id="saveSync" value="default" class="btn green">Сохранить</button></menu>
+</form></dialog>
+<dialog id="rankDialog" class="rank-dialog"><div class="rank-screen">
+<button class="rank-close" id="closeRankDialog" aria-label="Закрыть">×</button>
+<div class="rank-hero">
+<img id="rankImage" alt="Текущий титул">
+<div><div class="rank-kicker">ТЕКУЩИЙ ТИТУЛ</div><h2 id="rankTitle">Странник</h2><p id="rankDescription"></p><div id="rankNumbers" class="rank-numbers"></div></div>
+</div>
+<div class="rank-meta"><span id="rankRarity" class="rank-rarity"></span><span id="awardCount"></span></div><div class="rank-progress"><div id="rankProgressFill"></div></div>
+<p id="nextRankText" class="next-rank"></p><div class="rank-stats"><div><b id="rankStatLevel">0</b><span>уровень</span></div><div><b id="rankStatAwards">0</b><span>наград</span></div><div><b id="rankStatActions">0</b><span>действий</span></div><div><b id="rankStatDays">0</b><span>активных дней</span></div></div>
+<h3>Путь титулов</h3><div id="rankCollection" class="rank-collection"></div>
+<h3>Ближайшая награда</h3><div id="nextAward" class="next-award"></div><h3>Награды</h3><div id="awardCollection" class="award-collection"></div>
+</div></dialog>
+<script type="module" src="js/app.js"></script></body></html>
